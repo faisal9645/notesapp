@@ -6,11 +6,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.faisal.notes.data.local.NotesFontSize
 import com.faisal.notes.data.local.NotesFontStyle
 import com.faisal.notes.data.local.ThemeMode
@@ -125,6 +128,16 @@ fun NotesTheme(
         ?: configuration.screenWidthDp.coerceAtLeast(1)
     val responsiveDensity = remember(density, widthDp) {
         ResponsiveTextDensity(density, widthDp)
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !isDark
+            controller.isAppearanceLightNavigationBars = !isDark
+        }
     }
 
     CompositionLocalProvider(

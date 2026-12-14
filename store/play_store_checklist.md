@@ -41,6 +41,6 @@ Follow these steps to publish Notes to Google Play:
 6. Upload graphic assets (ready in `store/assets/`):
    - App icon (`512 × 512 px` PNG): `store/assets/app_icon_512.png`
    - Feature graphic (`1024 × 500 px` PNG): `store/assets/feature_graphic_1024x500.png`
-   - Phone screenshots: 2–8 screenshots (`16:9` or `9:16`, min 1080 px) captured from a real device or emulator showing Notes Grid/List, Editor with Markdown preview, Dark/AMOLED theme, and Settings.
+   - Phone screenshots (`1080 × 2340 px` PNG, captured from emulator): `store/assets/screenshots/` (`01_welcome.png`, `02_notes_light.png`, `03_editor_amoled.png`, `04_notes_amoled.png`, `05_settings.png`).
 7. `compileSdk` and `targetSdk` are set to **`36`** to meet Google Play's API 36 requirement.
 8. Roll out: **Internal testing → Closed testing (12+ testers for 14 days for new personal accounts) → Production**.

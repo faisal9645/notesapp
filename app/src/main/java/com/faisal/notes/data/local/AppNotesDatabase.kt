@@ -116,7 +116,7 @@ private fun defaultNotes(): List<NoteEntity> {
             checklistJson = NoteEntity.encodeChecklist(
                 listOf(
                     ChecklistItem(id = "w1", text = "Create your first note or checklist", isDone = false),
-                    ChecklistItem(id = "w2", text = "Try **Markdown** preview inside the editor", isDone = false),
+                    ChecklistItem(id = "w2", text = "Try Markdown preview inside the editor", isDone = false),
                     ChecklistItem(id = "w3", text = "Customize theme & accent color in Settings", isDone = false),
                     ChecklistItem(id = "w4", text = "Sign in with Google for cloud sync", isDone = false)
                 )
