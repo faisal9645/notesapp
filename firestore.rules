@@ -1,0 +1,246 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: Notes (Android, package com.faisal.notes)
+// Database edition: Standard Firestore (rules_version = '2')
+// Auth: Firebase Authentication with Google Sign-In
+//
+// All collections are strictly private to the authenticated owner
+// (request.auth != null && request.auth.uid == uid). No public reads,
+// no cross-user reads/writes, and no user enumeration.
+//
+// 1. Collection: users
+//    Document ID: {uid} (Firebase Auth UID)
+//    Access: get, create, update, delete by owner only; list explicitly denied.
+//    Fields (5 allowed, 1 required):
+//      - displayName: string (<= 200 chars) | null  (optional)
+//      - email:       string (<= 320 chars, email format) | null  (optional)
+//      - photoUrl:    string (<= 2048 chars, http/https URL) | null  (optional)
+//      - lastSyncedAt: int (>= 0, epoch ms) | null  (optional)
+//      - updatedAt:   int (>= 0, epoch ms)  (required on create/update)
+//
+// 2. Subcollection: users/{uid}/notes
+//    Document ID: {noteId} (matches document `id` field, 1..128 chars)
+//    Access: read (get & list), create, update, delete by owner only.
+//    Note: Parent `users/{uid}` existence is intentionally not required so
+//    offline/batched initial sync can push notes concurrently with metadata.
+//    Fields (exact 15 keys, all required; nullable fields accept null):
+//      - id:            string (1..128 chars, must equal noteId, immutable on update)
+//      - title:         string (0..500 chars)
+//      - content:       string (0..100000 chars)
+//      - category:      string (0..64 chars)
+//      - colorHex:      string (exact 7 chars, matches ^#[0-9A-Fa-f]{6}$)
+//      - isPinned:      bool
+//      - isArchived:    bool
+//      - isLocked:      bool
+//      - isDeleted:     bool
+//      - deletedAt:     int (>= 0, epoch ms) | null
+//      - checklistJson: string (0..100000 chars)
+//      - tagsJson:      string (0..8192 chars)
+//      - reminderTime:  int (>= 0, epoch ms) | null
+//      - createdAt:     int (>= 0, epoch ms)
+//      - updatedAt:     int (>= 0, epoch ms)
+//
+//    Offline / Last-Write-Wins (LWW) sync note:
+//      - `updatedAt` is validated as int >= 0 (NOT `== request.time`) because
+//        offline clients may upload edits created earlier or resolve sync conflicts.
+//      - `createdAt` is validated as int >= 0 on both create and update (NOT
+//        locked to `resource.data.createdAt` on update) so a newer LWW version
+//        with its own creation timestamp never fails sync with PERMISSION_DENIED.
+//      - `id` IS immutable on update and must always equal `{noteId}`.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is signed in via Firebase Auth.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller owns the user-scoped path.
+    // Ownership is encoded in the path segment `{uid}` (documents forbid a `uid` field).
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Verify the document contains only the explicitly permitted keys.
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Verify all required keys are present on the resulting document.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Verify immutable fields are unchanged on update.
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate a required integer >= 0 (rejects floats, strings, booleans, negatives).
+    function isNonNegativeInt(value) {
+      return value is int && value >= 0;
+    }
+
+    // Validate a nullable integer >= 0.
+    function isValidNullableNonNegativeInt(value) {
+      return value == null || isNonNegativeInt(value);
+    }
+
+    // Validate a required string within inclusive length bounds (code points).
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Validate email format and maximum length.
+    function isValidEmail(email, maxLen) {
+      return email is string &&
+        email.size() <= maxLen &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate HTTP/HTTPS URL format and maximum length.
+    function isValidUrl(url, maxLen) {
+      return url is string &&
+        url.size() <= maxLen &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate a 6-digit RGB hex color string (#RRGGBB).
+    function isValidHexColor(value) {
+      return value is string &&
+        value.size() == 7 &&
+        value.matches("^#[0-9A-Fa-f]{6}$");
+    }
+
+    // Optional nullable string field helper (absent, null, or string <= maxLen).
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidString(data[field], 0, maxLen);
+    }
+
+    // Optional nullable email field helper (absent, null, or valid email <= maxLen).
+    function isValidOptionalNullableEmail(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidEmail(data[field], maxLen);
+    }
+
+    // Optional nullable URL field helper (absent, null, or valid http/https URL <= maxLen).
+    function isValidOptionalNullableUrl(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidUrl(data[field], maxLen);
+    }
+
+    // Optional nullable non-negative integer field helper.
+    function isValidOptionalNullableNonNegativeInt(data, field) {
+      return !(field in data) || isValidNullableNonNegativeInt(data[field]);
+    }
+
+    // ===============================================================
+    // Domain Validators (enforced on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      let allowedKeys = [
+        'displayName',
+        'email',
+        'photoUrl',
+        'lastSyncedAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedKeys) &&
+        hasRequiredFields(data, ['updatedAt']) &&
+        isValidOptionalNullableString(data, 'displayName', 200) &&
+        isValidOptionalNullableEmail(data, 'email', 320) &&
+        isValidOptionalNullableUrl(data, 'photoUrl', 2048) &&
+        isValidOptionalNullableNonNegativeInt(data, 'lastSyncedAt') &&
+        isNonNegativeInt(data.updatedAt);
+    }
+
+    function isValidNote(data, noteId) {
+      let requiredKeys = [
+        'id',
+        'title',
+        'content',
+        'category',
+        'colorHex',
+        'isPinned',
+        'isArchived',
+        'isLocked',
+        'isDeleted',
+        'deletedAt',
+        'checklistJson',
+        'tagsJson',
+        'reminderTime',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, requiredKeys) &&
+        hasRequiredFields(data, requiredKeys) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == noteId &&
+        isValidString(data.title, 0, 500) &&
+        isValidString(data.content, 0, 100000) &&
+        isValidString(data.category, 0, 64) &&
+        isValidHexColor(data.colorHex) &&
+        data.isPinned is bool &&
+        data.isArchived is bool &&
+        data.isLocked is bool &&
+        data.isDeleted is bool &&
+        isValidNullableNonNegativeInt(data.deletedAt) &&
+        isValidString(data.checklistJson, 0, 100000) &&
+        isValidString(data.tagsJson, 0, 8192) &&
+        isValidNullableNonNegativeInt(data.reminderTime) &&
+        isNonNegativeInt(data.createdAt) &&
+        isNonNegativeInt(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Per-user metadata document (contains PII: email, displayName, photoUrl).
+    // Strictly private to owner; listing/enumeration is explicitly forbidden.
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      // Per-user synced notes subcollection.
+      // Supports get and filtered/ordered list queries (e.g., isDeleted ASC, updatedAt DESC).
+      match /notes/{noteId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidNote(request.resource.data, noteId);
+        // `id` is immutable and must match `{noteId}`. `createdAt` and `updatedAt`
+        // remain int >= 0 (rather than immutable / == request.time) for offline LWW sync.
+        allow update: if isOwner(uid) &&
+          isValidNote(request.resource.data, noteId) &&
+          areImmutableFieldsUnchanged(['id']);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
