@@ -34,12 +34,12 @@ val appVersionName = providers.gradleProperty("VERSION_NAME").orNull?.takeIf { i
 
 android {
   namespace = "com.faisal.notes"
-  compileSdk = 35
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.faisal.notes"
     minSdk = 24
-    targetSdk = 35
+    targetSdk = 36
     versionCode = appVersionCode
     versionName = appVersionName
 

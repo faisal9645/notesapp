@@ -24,7 +24,7 @@ A standalone, fast, privacy-first Android notes app built with **Jetpack Compose
 
 ## Build Locally
 
-Requirements: **JDK 21** and **Android SDK 35**.
+Requirements: **JDK 21** and **Android SDK 36**.
 
 ```powershell
 # Run unit tests

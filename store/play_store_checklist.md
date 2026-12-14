@@ -42,5 +42,5 @@ Follow these steps to publish Notes to Google Play:
    - App icon (`512 × 512 px` PNG): `store/assets/app_icon_512.png`
    - Feature graphic (`1024 × 500 px` PNG): `store/assets/feature_graphic_1024x500.png`
    - Phone screenshots: 2–8 screenshots (`16:9` or `9:16`, min 1080 px) captured from a real device or emulator showing Notes Grid/List, Editor with Markdown preview, Dark/AMOLED theme, and Settings.
-7. Check Play Console's latest **targetSdk** requirement when publishing (this project ships with `compileSdk = 35` / `targetSdk = 35` to match SDK 35; bump to 36 when SDK 36 is installed if required by Play Console at submission time).
+7. `compileSdk` and `targetSdk` are set to **`36`** to meet Google Play's API 36 requirement.
 8. Roll out: **Internal testing → Closed testing (12+ testers for 14 days for new personal accounts) → Production**.
