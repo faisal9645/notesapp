@@ -2,7 +2,7 @@
 
 **Last updated:** December 14, 2026  
 **App Package:** `com.faisal.notes`  
-**Contact:** `<your-support-email@example.com>`
+**Contact:** [GitHub Issues](https://github.com/faisal9645/notesapp/issues)
 
 Notes is built to be private, fast, and local-first. This policy explains what data the app collects, why it is collected, and how you can control or delete it.
 
@@ -36,7 +36,7 @@ If you choose to sign in with Google:
 
 - **Trash retention:** Notes moved to Trash stay for 30 days and are then automatically purged locally and in the cloud.
 - **Export anytime:** You can export your notes as JSON or Markdown inside the app at any time.
-- **Delete Account & Cloud Data:** Open **Settings → Delete Account & Cloud Data** inside the app to permanently delete your Firebase Authentication account, user metadata document, and all synced cloud notes. You can also request deletion by emailing `<your-support-email@example.com>`.
+- **Delete Account & Cloud Data:** Open **Settings → Delete Account & Cloud Data** inside the app to permanently delete your Firebase Authentication account, user metadata document, and all synced cloud notes. You can also request deletion via [GitHub Issues](https://github.com/faisal9645/notesapp/issues).
 
 ## 6. Children's Privacy
 
