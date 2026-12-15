@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -104,15 +104,19 @@ import coil.compose.AsyncImage
 import com.faisal.notes.data.local.NoteEntity
 import com.faisal.notes.data.local.NotesSortOrder
 import com.faisal.notes.data.sync.SyncState
+import com.faisal.notes.ui.components.BrandLogoIcon
+import com.faisal.notes.ui.components.GradientActionButton
 import com.faisal.notes.ui.components.SwipeActionRow
 import com.faisal.notes.ui.components.rememberSoftLandingFlingBehavior
 import com.faisal.notes.ui.components.softShadow
+import com.faisal.notes.ui.theme.DayBluePrimary
 import com.faisal.notes.ui.theme.LocalAccentTheme
 import com.faisal.notes.ui.theme.LocalAmoledBlack
 import com.faisal.notes.ui.theme.NoteCardPalette
 import com.faisal.notes.ui.theme.SuccessEmerald
 import com.faisal.notes.ui.theme.accentGradient
 import com.faisal.notes.ui.theme.isAppInDark
+import com.faisal.notes.ui.theme.primaryText
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -260,23 +264,30 @@ fun NotesHomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .background(accentGradient(), RoundedCornerShape(10.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = when (uiState.destination) {
-                                            NotesDestination.NOTES -> Icons.Rounded.Description
-                                            NotesDestination.REMINDERS -> Icons.Rounded.NotificationsActive
-                                            NotesDestination.ARCHIVE -> Icons.Rounded.Archive
-                                            NotesDestination.TRASH -> Icons.Rounded.Delete
-                                        },
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(19.dp)
+                                if (uiState.destination == NotesDestination.NOTES) {
+                                    BrandLogoIcon(
+                                        modifier = Modifier.size(34.dp),
+                                        shape = RoundedCornerShape(10.dp)
                                     )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .background(accentGradient(), RoundedCornerShape(10.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = when (uiState.destination) {
+                                                NotesDestination.NOTES -> Icons.Rounded.Description
+                                                NotesDestination.REMINDERS -> Icons.Rounded.NotificationsActive
+                                                NotesDestination.ARCHIVE -> Icons.Rounded.Archive
+                                                NotesDestination.TRASH -> Icons.Rounded.Delete
+                                            },
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
@@ -386,13 +397,13 @@ fun NotesHomeScreen(
                                             text = user.initials,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = MaterialTheme.colorScheme.primaryText
                                         )
                                     } else {
                                         Icon(
                                             Icons.Outlined.Settings,
                                             "Settings",
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = MaterialTheme.colorScheme.primaryText,
                                             modifier = Modifier.size(19.dp)
                                         )
                                     }
@@ -457,24 +468,40 @@ fun NotesHomeScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(filters, key = { it }) { filter ->
                             val selected = uiState.selectedFilter == filter
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onFilterChange(filter) },
-                                label = { Text(filter, fontSize = 12.5.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium) },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = selected,
-                                    borderColor = MaterialTheme.colorScheme.outlineVariant,
-                                    selectedBorderColor = Color.Transparent
+                            val isDark = isAppInDark()
+                            Box(
+                                modifier = Modifier
+                                    .then(
+                                        if (selected) {
+                                            Modifier.softShadow(
+                                                8.dp,
+                                                RoundedCornerShape(14.dp),
+                                                color = DayBluePrimary.copy(alpha = 0.25f)
+                                            )
+                                        } else Modifier
+                                    )
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .then(
+                                        if (selected) Modifier.background(accentGradient())
+                                        else Modifier
+                                            .background(if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color.White)
+                                            .border(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.outline,
+                                                RoundedCornerShape(14.dp)
+                                            )
+                                    )
+                                    .clickable { onFilterChange(filter) }
+                                    .padding(horizontal = 16.dp, vertical = 7.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = filter,
+                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
                                 )
-                            )
+                            }
                         }
                     }
                 }
@@ -496,9 +523,9 @@ fun NotesHomeScreen(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("#$activeTag", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                                    Text("#$activeTag", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primaryText)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Icon(Icons.Rounded.Close, "Clear tag", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.Close, "Clear tag", tint = MaterialTheme.colorScheme.primaryText, modifier = Modifier.size(14.dp))
                                 }
                             }
                         }
@@ -689,14 +716,14 @@ fun NotesHomeScreen(
 
                     Box(
                         modifier = Modifier
-                            .size(58.dp)
+                            .size(60.dp)
                             .softShadow(
                                 12.dp,
-                                RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                CircleShape,
+                                color = DayBluePrimary.copy(alpha = 0.35f)
                             )
-                            .background(accentGradient(), RoundedCornerShape(20.dp))
-                            .clip(RoundedCornerShape(20.dp))
+                            .background(accentGradient(), CircleShape)
+                            .clip(CircleShape)
                             .clickable { onCreateNote() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -704,7 +731,7 @@ fun NotesHomeScreen(
                             Icons.Rounded.Add,
                             "New note",
                             tint = Color.White,
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.size(32.dp)
                         )
                     }
                 }
@@ -858,7 +885,7 @@ private fun BottomNavPill(
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (selected) MaterialTheme.colorScheme.primaryText else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
                 if (badge > 0 && !selected) {
@@ -875,7 +902,7 @@ private fun BottomNavPill(
                     text = label,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primaryText
                 )
             }
         }
@@ -910,7 +937,7 @@ private fun EmptyNotesState(
                     NotesDestination.TRASH -> Icons.Outlined.Delete
                 },
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.primaryText,
                 modifier = Modifier.size(36.dp)
             )
         }
@@ -942,13 +969,16 @@ private fun EmptyNotesState(
         )
         if (destination == NotesDestination.NOTES && searchQuery.isBlank()) {
             Spacer(modifier = Modifier.height(20.dp))
-            Button(
+            GradientActionButton(
                 onClick = onCreateNote,
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .height(44.dp)
+                    .softShadow(8.dp, RoundedCornerShape(14.dp), color = DayBluePrimary.copy(alpha = 0.25f))
             ) {
-                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp), tint = Color.White)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("New Note")
+                Text("New Note", fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
     }

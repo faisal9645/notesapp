@@ -23,12 +23,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,8 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.faisal.notes.ui.components.BrandLogoIcon
+import com.faisal.notes.ui.components.GradientActionButton
 import com.faisal.notes.ui.components.softShadow
-import com.faisal.notes.ui.theme.accentGradient
+import com.faisal.notes.ui.theme.DayBluePrimary
+import com.faisal.notes.ui.theme.primaryText
 
 @Composable
 fun WelcomeSignInScreen(
@@ -76,20 +76,12 @@ fun WelcomeSignInScreen(
                     .padding(horizontal = 24.dp, vertical = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
+                BrandLogoIcon(
                     modifier = Modifier
                         .size(84.dp)
-                        .softShadow(16.dp, RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
-                        .background(accentGradient(), RoundedCornerShape(26.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Description,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(44.dp)
-                    )
-                }
+                        .softShadow(16.dp, RoundedCornerShape(24.dp), color = DayBluePrimary.copy(alpha = 0.28f)),
+                    shape = RoundedCornerShape(24.dp)
+                )
 
                 Spacer(modifier = Modifier.height(22.dp))
 
@@ -150,7 +142,7 @@ fun WelcomeSignInScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Info,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.primaryText,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
@@ -181,26 +173,23 @@ fun WelcomeSignInScreen(
 
                 Spacer(modifier = Modifier.height(26.dp))
 
-                Button(
+                GradientActionButton(
                     onClick = onGoogleSignIn,
                     enabled = !isSigningIn,
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp)
+                        .softShadow(10.dp, RoundedCornerShape(16.dp), color = DayBluePrimary.copy(alpha = 0.25f))
                 ) {
                     if (isSigningIn) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = Color.White,
                             strokeWidth = 2.2.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Signing in...", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text("Signing in...", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
                     } else {
                         Box(
                             modifier = Modifier
@@ -213,11 +202,11 @@ fun WelcomeSignInScreen(
                                 text = "G",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp,
-                                color = Color(0xFF2563EB)
+                                color = DayBluePrimary
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Continue with Google", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text("Continue with Google", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
                     }
                 }
 
@@ -279,7 +268,7 @@ private fun FeatureHighlightRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.primaryText,
                 modifier = Modifier.size(22.dp)
             )
         }

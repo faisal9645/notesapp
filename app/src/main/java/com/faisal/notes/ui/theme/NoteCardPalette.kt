@@ -41,14 +41,13 @@ object NoteCardPalette {
         val accentContainer = if (isDark) accent.darkContainer else accent.lightContainer
 
         if (isDark) {
-            val baseBg = if (isAmoled) Color(0xFF0A0A0D) else Color(0xFF131B2E)
             return when (hex) {
                 "#FFFFFF", "#F8FAFC" -> NoteCardColors(
-                    containerColor = if (isAmoled) Color(0xFF0C0C0F) else Color(0xFF141C2F),
-                    borderColor = if (isAmoled) Color(0xFF27272A) else Color(0xFF2A3854),
-                    accentPrimary = accentColor,
+                    containerColor = if (isAmoled) Color(0xFF000000) else Color(0xFF050811),
+                    borderColor = if (isAmoled) Color(0xFF262626) else Color(0xFF2A3854),
+                    accentPrimary = if (isAmoled) accent.darkText else accentColor,
                     accentContainer = accentContainer.copy(alpha = if (isAmoled) 0.55f else 0.75f),
-                    badgeText = if (isAmoled) Color(0xFFE4E4E7) else accentColor,
+                    badgeText = if (isAmoled) Color(0xFFE4E4E7) else accent.darkText,
                     titleColor = Color(0xFFF8FAFC),
                     contentColor = Color(0xFFCBD5E1),
                     secondaryTextColor = Color(0xFF94A3B8)
@@ -75,8 +74,9 @@ object NoteCardPalette {
                 )
                 else -> {
                     val parsed = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(accentColor)
+                    val fallbackBg = Color(0xFF000000)
                     NoteCardColors(
-                        containerColor = parsed.copy(alpha = if (isAmoled) 0.14f else 0.2f).compositeOver(baseBg),
+                        containerColor = parsed.copy(alpha = if (isAmoled) 0.14f else 0.2f).compositeOver(fallbackBg),
                         borderColor = parsed.copy(alpha = 0.4f),
                         accentPrimary = parsed,
                         accentContainer = parsed.copy(alpha = 0.24f),

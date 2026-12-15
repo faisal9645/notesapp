@@ -2,13 +2,13 @@
 <resources>
     <style name="Theme.Notes" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:forceDarkAllowed">false</item>
-        <item name="android:windowBackground">#F8FAFC</item>
-        <item name="android:colorBackground">#F8FAFC</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:colorBackground">#FFFFFF</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowSplashScreenBackground">#F8FAFC</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_notes</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
     </style>
 </resources>

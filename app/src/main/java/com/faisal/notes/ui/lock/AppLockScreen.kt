@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,6 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.faisal.notes.ui.components.GradientActionButton
+import com.faisal.notes.ui.components.softShadow
+import com.faisal.notes.ui.theme.DayBluePrimary
 import com.faisal.notes.ui.theme.accentGradient
 
 @Composable
@@ -80,14 +82,16 @@ fun AppLockScreen(
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(28.dp))
-            Button(
+            GradientActionButton(
                 onClick = onUnlockClick,
                 shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.height(52.dp)
+                modifier = Modifier
+                    .height(52.dp)
+                    .softShadow(10.dp, RoundedCornerShape(16.dp), color = DayBluePrimary.copy(alpha = 0.25f))
             ) {
-                Icon(Icons.Rounded.Fingerprint, contentDescription = null)
+                Icon(Icons.Rounded.Fingerprint, contentDescription = null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Unlock Notes", fontWeight = FontWeight.SemiBold)
+                Text("Unlock Notes", fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
     }

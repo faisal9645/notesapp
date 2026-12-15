@@ -82,8 +82,11 @@ import com.faisal.notes.data.sync.SyncState
 import com.faisal.notes.notifications.NoteReminderScheduler
 import com.faisal.notes.notifications.NotificationHelper
 import com.faisal.notes.security.BiometricHelper
+import com.faisal.notes.ui.components.GradientActionButton
 import com.faisal.notes.ui.theme.AccentTheme
+import com.faisal.notes.ui.theme.LocalAmoledBlack
 import com.faisal.notes.ui.theme.isAppInDark
+import com.faisal.notes.ui.theme.primaryText
 import com.faisal.notes.util.DateTimeFormatter
 import kotlinx.coroutines.launch
 
@@ -184,7 +187,7 @@ fun SettingsSheet(
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else {
-                                Text(user.initials, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text(user.initials, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primaryText)
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -201,7 +204,7 @@ fun SettingsSheet(
                                     SyncState.Idle -> DateTimeFormatter.formatRelativeSync(uiState.lastSyncedAt)
                                 },
                                 fontSize = 11.sp,
-                                color = if (uiState.syncState is SyncState.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                color = if (uiState.syncState is SyncState.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primaryText
                             )
                         }
                     }
@@ -210,13 +213,15 @@ fun SettingsSheet(
                     ToggleRow("Auto-sync in background", "Sync edits automatically when online", Icons.Rounded.CloudSync, uiState.autoSyncEnabled, onAutoSyncChange)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(
+                        GradientActionButton(
                             onClick = onSyncNow,
                             enabled = uiState.syncState !is SyncState.Syncing,
                             shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
                         ) {
-                            Text("Sync now")
+                            Text("Sync now", fontWeight = FontWeight.SemiBold, color = Color.White)
                         }
                         OutlinedButton(
                             onClick = onSignOut,
@@ -255,17 +260,19 @@ fun SettingsSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Button(
+                    GradientActionButton(
                         onClick = onGoogleSignIn,
                         enabled = !uiState.isSigningIn,
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
                     ) {
                         if (uiState.isSigningIn) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Text("Sign in with Google")
+                        Text("Sign in with Google", fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                 }
             }
@@ -287,15 +294,15 @@ fun SettingsSheet(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text("Accent color", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(8.dp))
+                val isAmoled = LocalAmoledBlack.current
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     AccentTheme.all.forEach { accent ->
-                        val color = if (isDark) accent.darkPrimary else accent.lightPrimary
                         val selected = uiState.accentThemeId == accent.id
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(color)
+                                .background(accent.gradient(isDark = isDark, isAmoled = isAmoled))
                                 .border(
                                     width = if (selected) 2.5.dp else 0.dp,
                                     color = if (selected) MaterialTheme.colorScheme.onBackground else Color.Transparent,
@@ -433,7 +440,7 @@ fun SettingsSheet(
                         .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.PrivacyTip, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Outlined.PrivacyTip, null, tint = MaterialTheme.colorScheme.primaryText)
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Privacy Policy", style = MaterialTheme.typography.titleSmall)
@@ -515,7 +522,7 @@ private fun SectionCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.primaryText,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(10.dp))

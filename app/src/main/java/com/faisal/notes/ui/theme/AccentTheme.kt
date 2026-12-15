@@ -11,28 +11,39 @@ data class AccentTheme(
     val lightTertiary: Color,
     val lightContainer: Color,
     val darkPrimary: Color,
+    val darkText: Color,
     val darkSecondary: Color,
     val darkTertiary: Color,
-    val darkContainer: Color
+    val darkContainer: Color,
+    val amoledGradientColors: List<Color>? = null
 ) {
-    fun gradient(isDark: Boolean): Brush = Brush.horizontalGradient(
-        0.0f to if (isDark) darkSecondary else lightSecondary,
-        0.55f to if (isDark) darkPrimary else lightPrimary,
-        1.0f to if (isDark) darkTertiary else lightTertiary
-    )
+    fun gradient(isDark: Boolean, isAmoled: Boolean = false): Brush {
+        val stops = when {
+            isAmoled && amoledGradientColors != null -> amoledGradientColors
+            isDark -> listOf(darkSecondary, lightPrimary, darkTertiary)
+            else -> listOf(lightSecondary, lightPrimary, lightTertiary)
+        }
+        return Brush.horizontalGradient(
+            0.0f to stops[0],
+            0.55f to stops[1],
+            1.0f to stops[2]
+        )
+    }
 
     companion object {
         val Royal = AccentTheme(
             id = "royal",
             label = "Royal Blue",
-            lightPrimary = Color(0xFF2563EB),
-            lightSecondary = Color(0xFF0EA5E9),
-            lightTertiary = Color(0xFF4F46E5),
-            lightContainer = Color(0xFFEFF6FF),
-            darkPrimary = Color(0xFF3B82F6),
-            darkSecondary = Color(0xFF0EA5E9),
-            darkTertiary = Color(0xFF6366F1),
-            darkContainer = Color(0xFF172554)
+            lightPrimary = DayBluePrimary,
+            lightSecondary = DayBlueSecondary,
+            lightTertiary = DayBlueTertiary,
+            lightContainer = Color(0xFFEFF4FF),
+            darkPrimary = DayBluePrimary,
+            darkText = DarkBlueText,
+            darkSecondary = DayBlueSecondary,
+            darkTertiary = DayBlueTertiary,
+            darkContainer = Color(0xFF172554),
+            amoledGradientColors = listOf(DarkBlueSecondary, DarkBluePrimary, DarkBlueTertiary)
         )
 
         val Indigo = AccentTheme(
@@ -42,9 +53,10 @@ data class AccentTheme(
             lightSecondary = Color(0xFF6366F1),
             lightTertiary = Color(0xFF7C3AED),
             lightContainer = Color(0xFFEEF2FF),
-            darkPrimary = Color(0xFF818CF8),
+            darkPrimary = Color(0xFF4F46E5),
+            darkText = Color(0xFFA5B4FC),
             darkSecondary = Color(0xFF6366F1),
-            darkTertiary = Color(0xFFA78BFA),
+            darkTertiary = Color(0xFF7C3AED),
             darkContainer = Color(0xFF1E1B4B)
         )
 
@@ -55,9 +67,10 @@ data class AccentTheme(
             lightSecondary = Color(0xFF10B981),
             lightTertiary = Color(0xFF0D9488),
             lightContainer = Color(0xFFECFDF5),
-            darkPrimary = Color(0xFF34D399),
+            darkPrimary = Color(0xFF059669),
+            darkText = Color(0xFF34D399),
             darkSecondary = Color(0xFF10B981),
-            darkTertiary = Color(0xFF2DD4BF),
+            darkTertiary = Color(0xFF0D9488),
             darkContainer = Color(0xFF064E3B)
         )
 
@@ -68,9 +81,10 @@ data class AccentTheme(
             lightSecondary = Color(0xFFF59E0B),
             lightTertiary = Color(0xFFEA580C),
             lightContainer = Color(0xFFFFFBEB),
-            darkPrimary = Color(0xFFFBBF24),
+            darkPrimary = Color(0xFFD97706),
+            darkText = Color(0xFFFBBF24),
             darkSecondary = Color(0xFFF59E0B),
-            darkTertiary = Color(0xFFFB923C),
+            darkTertiary = Color(0xFFEA580C),
             darkContainer = Color(0xFF451A03)
         )
 
@@ -81,9 +95,10 @@ data class AccentTheme(
             lightSecondary = Color(0xFFF43F5E),
             lightTertiary = Color(0xFFDB2777),
             lightContainer = Color(0xFFFFF1F2),
-            darkPrimary = Color(0xFFFB7185),
+            darkPrimary = Color(0xFFE11D48),
+            darkText = Color(0xFFFB7185),
             darkSecondary = Color(0xFFF43F5E),
-            darkTertiary = Color(0xFFF472B6),
+            darkTertiary = Color(0xFFDB2777),
             darkContainer = Color(0xFF4C0519)
         )
 
@@ -94,9 +109,10 @@ data class AccentTheme(
             lightSecondary = Color(0xFF475569),
             lightTertiary = Color(0xFF1E293B),
             lightContainer = Color(0xFFF1F5F9),
-            darkPrimary = Color(0xFFCBD5E1),
-            darkSecondary = Color(0xFF94A3B8),
-            darkTertiary = Color(0xFFE2E8F0),
+            darkPrimary = Color(0xFF475569),
+            darkText = Color(0xFFCBD5E1),
+            darkSecondary = Color(0xFF64748B),
+            darkTertiary = Color(0xFF334155),
             darkContainer = Color(0xFF1E293B)
         )
 

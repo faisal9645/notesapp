@@ -6,22 +6,22 @@
   <title>Notes — Privacy Policy &amp; Account Deletion</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --text: #0f172a;
+      --text: #18181b;
       --muted: #475569;
       --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --accent: #2b41dd;
+      --accent-soft: #eff4ff;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b1120;
-        --surface: #111827;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --border: #283548;
-        --accent: #60a5fa;
+        --bg: #000000;
+        --surface: #0a0d16;
+        --text: #ffffff;
+        --muted: #cbd5e1;
+        --border: #262626;
+        --accent: #9db7ff;
         --accent-soft: #172554;
       }
     }
@@ -50,16 +50,20 @@
       margin-bottom: 12px;
     }
     .badge {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb, #4f46e5);
+      background: linear-gradient(135deg, #1fc8ff, #2563ff, #3b1ff5);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(43, 65, 221, 0.25);
+      flex-shrink: 0;
+    }
+    .badge svg {
+      width: 30px;
+      height: 30px;
+      display: block;
     }
     h1 { margin: 0; font-size: 1.85rem; line-height: 1.2; }
     h2 { margin-top: 28px; font-size: 1.2rem; color: var(--accent); }
@@ -103,7 +107,17 @@
 <body>
   <main>
     <div class="brand">
-      <span class="badge" aria-hidden="true">N</span>
+      <span class="badge" aria-hidden="true">
+        <svg viewBox="18 18 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="33" y="29" width="36" height="44" rx="6" fill="#FFFFFF"/>
+          <path d="M33 37V35C33 31.686 35.686 29 39 29H63C66.314 29 69 31.686 69 35V37H33Z" fill="#D6E4FF"/>
+          <rect x="39" y="43" width="24" height="3.5" rx="1.75" fill="#2F5BFF"/>
+          <rect x="39" y="51" width="20" height="3.5" rx="1.75" fill="#2F5BFF"/>
+          <rect x="39" y="59" width="13" height="3.5" rx="1.75" fill="#2F5BFF"/>
+          <polygon points="55,67 58.18,58.87 73.74,43.31 78.69,48.26 63.13,63.82" fill="#7CC4FF"/>
+          <polygon points="55,67 56.45,63.92 58.08,65.55" fill="#1B2A8F"/>
+        </svg>
+      </span>
       <h1>Notes — Privacy Policy</h1>
     </div>
     <p class="meta">

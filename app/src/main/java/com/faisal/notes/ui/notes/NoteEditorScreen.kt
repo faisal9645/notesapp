@@ -123,6 +123,7 @@ import com.faisal.notes.ui.theme.LocalAccentTheme
 import com.faisal.notes.ui.theme.LocalAmoledBlack
 import com.faisal.notes.ui.theme.LocalBodyFontSize
 import com.faisal.notes.ui.theme.NoteCardPalette
+import com.faisal.notes.ui.theme.accentGradient
 import com.faisal.notes.ui.theme.isAppInDark
 import com.faisal.notes.util.DateTimeFormatter
 import com.faisal.notes.util.MarkdownHelper
@@ -262,11 +263,16 @@ fun NoteEditorDraft.EditorScreen(
                     .background(colors.containerColor)
                     .statusBarsPadding()
             ) {
+                val isDefaultNoteColor = colorHex.equals("#FFFFFF", ignoreCase = true) ||
+                    colorHex.equals("#F8FAFC", ignoreCase = true)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(3.dp)
-                        .background(colors.accentPrimary)
+                        .then(
+                            if (isDefaultNoteColor) Modifier.background(accentGradient())
+                            else Modifier.background(colors.accentPrimary)
+                        )
                 )
                 Row(
                     modifier = Modifier
