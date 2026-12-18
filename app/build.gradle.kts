@@ -29,8 +29,8 @@ val hasReleaseSigning = releaseStoreFile != null &&
   releaseKeyAlias != null &&
   releaseKeyPassword != null
 
-val appVersionCode = providers.gradleProperty("VERSION_CODE").orNull?.toIntOrNull() ?: 2
-val appVersionName = providers.gradleProperty("VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "2.1.0"
+val appVersionCode = providers.gradleProperty("VERSION_CODE").orNull?.toIntOrNull() ?: 3
+val appVersionName = providers.gradleProperty("VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "2.1.1"
 
 android {
   namespace = "com.faisal.notes"

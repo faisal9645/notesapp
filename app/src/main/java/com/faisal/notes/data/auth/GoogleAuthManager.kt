@@ -4,16 +4,9 @@ import android.app.Activity
 import android.content.Context
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.GetCredentialException
-import androidx.credentials.exceptions.NoCredentialException
 import com.faisal.notes.BuildConfig
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
@@ -66,100 +59,34 @@ class GoogleAuthManager(private val context: Context) {
             ?: return SignInResult.Error(
                 "Cloud sync isn't configured yet. Add your Firebase google-services.json to enable Google Sign-In."
             )
-        val clientId = webClientId
-        if (clientId.isBlank()) {
-            return SignInResult.Error(
-                "Google Web Client ID is missing. Enable Google Sign-In in Firebase Console and update google-services.json."
-            )
-        }
-
-        val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(clientId)
-            .setAutoSelectEnabled(false)
-            .build()
-
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build()
-
-        val credentialResponse = try {
-            credentialManager.getCredential(
-                request = request,
-                context = activity
-            )
-        } catch (_: GetCredentialCancellationException) {
-            return SignInResult.Cancelled
-        } catch (_: NoCredentialException) {
-            return SignInResult.Error(
-                "No Google account found on this device. Add one in Android Settings and try again."
-            )
-        } catch (e: GetCredentialException) {
-            return SignInResult.Error(
-                e.errorMessage?.toString()?.takeIf { it.isNotBlank() }
-                    ?: "Couldn't sign in with Google. Please try again."
-            )
-        } catch (e: Exception) {
-            return SignInResult.Error(e.message ?: "Google Sign-In failed.")
-        }
-
-        val credential = credentialResponse.credential
-        if (credential !is CustomCredential ||
-            credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-        ) {
-            return SignInResult.Error("Unexpected sign-in credential type.")
-        }
-
-        val googleToken = try {
-            GoogleIdTokenCredential.createFrom(credential.data)
-        } catch (_: GoogleIdTokenParsingException) {
-            return SignInResult.Error("Invalid Google sign-in token received.")
-        }
-
-        return try {
-            val firebaseCredential = GoogleAuthProvider.getCredential(googleToken.idToken, null)
-            val result = firebaseAuth.signInWithCredential(firebaseCredential).await()
+        return authenticateWithGoogle(activity) { credential ->
+            val result = firebaseAuth.signInWithCredential(credential).await()
             val user = result.user?.toAuthUser()
-                ?: return SignInResult.Error("Sign-in completed without a user profile.")
+                ?: return@authenticateWithGoogle SignInResult.Error("Sign-in completed without a user profile.")
             _currentUser.value = user
             SignInResult.Success(user)
-        } catch (e: Exception) {
-            SignInResult.Error(e.message ?: "Firebase authentication failed.")
         }
     }
 
     suspend fun reauthenticateWithGoogle(activity: Activity): SignInResult {
         val firebaseUser = auth?.currentUser
             ?: return SignInResult.Error("Not signed in.")
-        val clientId = webClientId
-        if (clientId.isBlank()) return SignInResult.Error("Google Web Client ID is missing.")
-
-        val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(true)
-            .setServerClientId(clientId)
-            .build()
-
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build()
-
-        return try {
-            val response = credentialManager.getCredential(request = request, context = activity)
-            val credential = response.credential
-            if (credential !is CustomCredential ||
-                credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            ) {
-                return SignInResult.Error("Unexpected credential type.")
-            }
-            val googleToken = GoogleIdTokenCredential.createFrom(credential.data)
-            val firebaseCredential = GoogleAuthProvider.getCredential(googleToken.idToken, null)
-            firebaseUser.reauthenticate(firebaseCredential).await()
+        return authenticateWithGoogle(activity) { credential ->
+            firebaseUser.reauthenticate(credential).await()
             SignInResult.Success(firebaseUser.toAuthUser())
-        } catch (_: GetCredentialCancellationException) {
-            SignInResult.Cancelled
-        } catch (e: Exception) {
-            SignInResult.Error(e.message ?: "Re-authentication failed.")
         }
+    }
+
+    private suspend fun authenticateWithGoogle(
+        activity: Activity,
+        authenticate: suspend (AuthCredential) -> SignInResult
+    ): SignInResult = withGoogleIdToken(
+        clientId = webClientId,
+        getCredential = { request ->
+            credentialManager.getCredential(context = activity, request = request).credential
+        }
+    ) { idToken ->
+        authenticate(GoogleAuthProvider.getCredential(idToken, null))
     }
 
     suspend fun signOut() {

@@ -22,6 +22,10 @@ A standalone, fast, privacy-first Android notes app built with **Jetpack Compose
 - Firebase Auth · Cloud Firestore · AndroidX Credentials (`googleid`)
 - AndroidX Biometric · Coil · Kotlinx Coroutines
 
+## Release bundle
+
+[NotesApp 2.1.1 AAB](releases/NotesApp-v2.1.1-unsigned.aab) (version code 3) includes the Firebase client settings from the published 2.1.0 APK. It is unsigned. Sign it with the existing NotesApp upload key before uploading to Google Play.
+
 ## Build Locally
 
 Requirements: **JDK 21** and **Android SDK 36**.

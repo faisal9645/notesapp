@@ -370,20 +370,23 @@ class NotesViewModel(
         viewModelScope.launch {
             _isSigningIn.value = true
             _authError.value = null
-            when (val result = authManager.signInWithGoogle(activity)) {
-                is SignInResult.Success -> {
-                    preferences.setOnboardingCompleted(true)
-                    repository.markAllDirty()
-                    syncManager.startForUser(result.user)
-                    showMessage("Signed in as ${result.user.firstName}")
+            try {
+                when (val result = authManager.signInWithGoogle(activity)) {
+                    is SignInResult.Success -> {
+                        preferences.setOnboardingCompleted(true)
+                        repository.markAllDirty()
+                        syncManager.startForUser(result.user)
+                        showMessage("Signed in as ${result.user.firstName}")
+                    }
+                    SignInResult.Cancelled -> Unit
+                    is SignInResult.Error -> {
+                        _authError.value = result.message
+                        showMessage(result.message)
+                    }
                 }
-                SignInResult.Cancelled -> Unit
-                is SignInResult.Error -> {
-                    _authError.value = result.message
-                    showMessage(result.message)
-                }
+            } finally {
+                _isSigningIn.value = false
             }
-            _isSigningIn.value = false
         }
     }
 
